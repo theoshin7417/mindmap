@@ -31,6 +31,9 @@ header{display:flex;align-items:center;gap:4px;padding:8px 12px;border-bottom:1p
 @media(max-width:640px){header{padding:6px 8px;gap:0}header .w,#stat{display:none}#pick{margin-right:auto;max-width:none;flex:0 1 auto;padding:0 8px}.seg button{padding:0 10px}header>button.ico{padding:0 8px}#find{flex:0 0 136px}#sub{padding:6px 8px}}
 #ghb{position:relative;font-weight:700}#ghb.on{background:var(--ink);color:var(--bg)}#ghn{min-width:20px;height:20px;border-radius:10px;background:#c7263e;color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0 5px}
 @media(max-width:640px){#ghb{padding:0 10px;gap:6px}#ghn{margin-left:2px}}
+#txp{border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-height:34vh;overflow:auto;font-size:15px;min-height:48px}#txp ul{margin:0;padding-left:18px}#txp>ul{padding-left:4px;list-style:none}#txp li{margin:2px 0}#txp li>span{display:inline-block;padding:1px 8px;border-radius:6px;border:1px solid var(--line)}#txp>ul>li>span{background:var(--c);color:#fff;border-color:var(--c);font-weight:700}#txp .nt{color:var(--mut);font-size:13px;margin-left:6px}
+#quick{position:absolute;left:14px;top:14px;z-index:3;display:flex;align-items:center;gap:6px;background:var(--pane);border:1.5px solid var(--ink);border-radius:12px;padding:0 4px 0 10px;width:min(440px,calc(100% - 170px));box-shadow:0 4px 14px #0001}#quick input{border:0;padding:0 4px;min-height:44px;background:none}#quick input:focus{outline:none}#quick:focus-within{box-shadow:0 0 0 3px color-mix(in oklab,var(--act),transparent 70%)}
+@media(max-width:640px){#quick{left:8px;top:8px;width:calc(100% - 126px)}}
 </style>
 <header>
 <button id="pick" aria-haspopup="true"><span id="ttl">나의 마인드맵</span><svg class="i"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -83,6 +86,7 @@ main{flex:1;position:relative;overflow:hidden;display:flex}
 </style>
 <main>
 <div id="stage" tabindex="0" role="tree" aria-label="마인드맵 캔버스"><div id="world"><svg id="edges" aria-hidden="true"></svg></div>
+<form id="quick" autocomplete="off"><svg class="i" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="qi" enterkeyhint="done" placeholder="단어나 문장 입력 후 Enter: 맞는 가지에 자동 배치" aria-label="빠른 입력. 입력하면 관련 있는 가지 아래에 자동으로 배치합니다"></form>
 <div id="zoom"><button class="z" id="zo" aria-label="축소">−</button><button class="z" id="zp" title="100%로 보기">100%</button><button class="z" id="zi" aria-label="확대">+</button><button id="zf" title="전체 맞춤 (Ctrl+0)">전체 맞춤</button></div>
 <div id="bar" role="toolbar" aria-label="선택한 항목 편집" hidden></div></div>
 <div id="cards" hidden></div>
@@ -105,17 +109,22 @@ dialog{border:0;border-radius:16px;background:var(--pane);color:var(--ink);paddi
 dialog h2{margin:0 0 12px;font-size:22px}dialog .r{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}dialog label{display:block;font-weight:500;margin:16px 0 6px}dialog small{color:var(--mut);font-size:14px}
 #tpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}#tpl button{border:1px solid var(--line);justify-content:center}
 #keys{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0}#keys dt{font-weight:500}#keys dd{margin:0;color:var(--mut)}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;z-index:20;max-width:calc(100vw - 24px);min-height:48px}#toast span{padding-right:10px}#toast button{font-weight:700;text-decoration:underline}#toast button:hover{background:none}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:8px;z-index:20;max-width:calc(100vw - 24px);min-height:48px}#toast span{padding-right:10px}#toast button{flex:none;font-weight:700;text-decoration:underline}#toast button:hover{background:none}
 </style>
 <div id="mlist" popover></div>
 <div id="menu" popover>
-<button id="m_new">새 마인드맵</button><button id="m_dup">이 맵 복제</button><button id="m_dir">배치 바꾸기</button><button id="m_fold">모두 접기 또는 펼치기</button><hr>
+<button id="m_new">새 마인드맵</button><button id="m_txt">텍스트로 항목 추가 <kbd>T</kbd></button><button id="m_dup">이 맵 복제</button><button id="m_dir">배치 바꾸기</button><button id="m_fold">모두 접기 또는 펼치기</button><hr>
 <button id="m_png">PNG 이미지로 저장</button><button id="m_md">텍스트(Markdown)로 저장</button><button id="m_copy">텍스트로 복사</button><button id="m_bak">모든 맵 백업 (JSON)</button><button id="m_res">파일 불러오기 (JSON, Markdown)</button><hr><button id="m_ghp">GitHub에 저장 <kbd>Ctrl+S</kbd></button><button id="m_ghl">GitHub에서 불러오기</button><button id="m_ghs">GitHub 연결 설정</button><hr>
 <button id="m_app" hidden>데스크톱 앱으로 설치</button><button id="m_key">사용법과 단축키</button><input id="file" type="file" accept=".json,.md,application/json,text/markdown" hidden></div>
 <dialog id="dnew" aria-labelledby="dnh"><h2 id="dnh">새 마인드맵</h2><div id="tpl"></div>
 <label for="src">텍스트로 만들기</label><textarea id="src" rows="8" placeholder="프로젝트&#10;  준비&#10;    자료 수집&#10;  실행"></textarea><small>들여쓰기, 글머리 기호(-), 제목(#)을 단계로 인식합니다.</small>
 <div class="r"><button id="dnx">닫기</button><button class="pri" id="dgo">텍스트로 만들기</button></div></dialog>
 <dialog id="dkey" aria-labelledby="dkh"><h2 id="dkh">사용법과 단축키</h2><dl id="keys"></dl><div class="r"><button class="pri" id="dkx">닫기</button></div></dialog>
+<dialog id="dtxt" aria-labelledby="dtxh"><h2 id="dtxh">텍스트로 항목 추가</h2>
+<small id="txto"></small>
+<label for="tx">생각나는 대로 적으세요</label><textarea id="tx" rows="7" placeholder="한 줄에 한 항목씩 적습니다.&#10;들여쓰기, -, 1. 은 단계로 바뀝니다.&#10;주제: 항목1, 항목2 → 주제 아래 항목 2개&#10;빈 줄로 나눈 문단은 첫 줄이 주제가 됩니다."></textarea>
+<label>미리보기 <small id="txn"></small></label><div id="txp"></div>
+<div class="r"><button id="txx">닫기</button><button class="pri" id="txgo">추가 <kbd style="color:inherit">Ctrl+Enter</kbd></button></div></dialog>
 <dialog id="dgh" aria-labelledby="dghh"><h2 id="dghh">GitHub 연결 설정</h2>
 <small>맵을 GitHub 저장소에 Markdown 파일로 저장합니다. Claude는 이 파일을 읽어 참고할 수 있습니다. 토큰은 이 브라우저에만 저장합니다.</small>
 <label for="g_repo">저장소 (owner/이름)</label><input id="g_repo" placeholder="내아이디/저장소이름">
@@ -162,8 +171,27 @@ function parse(text){
   }
   return out
 }
+function smart(text){ // 자유 텍스트 → 들여쓰기 목록. 번호, "주제: a, b", 빈 줄로 나눈 문단, 쉼표 나열을 가지로 바꾼다.
+  const L=text.replace(/\r/g,'').replace(/\t/g,'    ').split('\n'),out=[];
+  const isList=l=>/^\s*([-*+•·▪◦○●■□]|\d{1,2}[.)]|[①-⑳]|[가-하][.)]|\(\d{1,2}\)|#{1,6})\s+/.test(l)||/^\s+\S/.test(l)||/^\s*>/.test(l);
+  const items=t=>t.split(/\s*(?:,|，|、|;|；|\s\/\s|·)\s*/).map(x=>x.trim()).filter(Boolean);
+  const colon=(l,pad)=>{const m=l.match(/^(\s*(?:[-*+•]\s+)?)([^:：]{1,40})[:：]\s*(.+)$/);if(!m||/^https?$/i.test(m[2].trim())||/https?:\/\//.test(m[2]))return null;const it=items(m[3]);const r=[pad+m[1]+m[2].trim()];const ind=pad+' '.repeat(m[1].length)+'  ';for(const x of it.length?it:[m[3].trim()])r.push(ind+'- '+x);return r};
+  const blocks=[];let b=[];for(const l of L){if(!l.trim()){if(b.length)blocks.push(b),b=[];continue}b.push(l)}if(b.length)blocks.push(b);
+  const structured=L.some(isList);
+  for(const bl of blocks){
+    if(!structured&&blocks.length>1&&bl.length>1){ // 문단: 첫 줄이 주제, 나머지는 하위
+      out.push(bl[0].trim());for(const l of bl.slice(1)){const c=colon(l.trim(),'  ');if(c)out.push(...c);else out.push('  - '+l.trim())}continue}
+    for(let l of bl){
+      l=l.replace(/^(\s*)(\d{1,2}[.)]|[①-⑳]|[가-하][.)]|\(\d{1,2}\))\s+/,'$1- ');
+      const c=colon(l,'');if(c){out.push(...c);continue}
+      const t=l.trim();
+      if(!structured&&bl.length===1&&blocks.length===1&&items(t).length>2){for(const x of items(t))out.push('- '+x);continue}
+      out.push(l)}
+  }
+  return out.join('\n')
+}
 function fromText(text,name){
-  let ns=parse(text);const tops=ns.filter(n=>!n.p);
+  let ns=parse(smart(text));const tops=ns.filter(n=>!n.p);
   if(tops.length!==1){const r={id:uid(),p:null,t:name||'새 마인드맵'};tops.forEach(n=>n.p=r.id);ns=[r,...ns]}
   return tidy(ns)
 }
@@ -318,7 +346,7 @@ $('q').oninput=e=>{q=e.target.value.trim().toLowerCase();hi=0;endEdit();render()
 $('q').onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&hits.length){hi=(hi+(e.shiftKey?-1:1)+hits.length)%hits.length;search();goHit()}if(e.key==='Escape'){e.target.value=q='';render();$('stage').focus()}};
 
 /* ---------- 도구 모음과 상세 ---------- */
-const BAR=[['하위','M5 5v7a3 3 0 0 0 3 3h3M15 11v8M11 15h8','하위 항목 추가 (Tab)',()=>addChild()],['형제','M5 7h14M12 12v8M8 16h8','같은 단계 항목 추가 (Enter)',addSib],['편집','M4 20h4L19 9l-4-4L4 16z','제목 편집 (F2)',()=>edit()],['상세','M4 6h16M4 12h16M4 18h10','메모, 링크, 색상, 아이콘',()=>pref.panel?closePanel():openPanel()],['접기','M8 4l4 4 4-4M8 20l4-4 4 4M4 12h16','접기/펼치기 (Space)',()=>fold()],['삭제','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13','삭제 (Delete)',remove]];
+const BAR=[['하위','M5 5v7a3 3 0 0 0 3 3h3M15 11v8M11 15h8','하위 항목 추가 (Tab)',()=>addChild()],['형제','M5 7h14M12 12v8M8 16h8','같은 단계 항목 추가 (Enter)',addSib],['편집','M4 20h4L19 9l-4-4L4 16z','제목 편집 (F2)',()=>edit()],['상세','M4 6h16M4 12h16M4 18h10','메모, 링크, 색상, 아이콘',()=>pref.panel?closePanel():openPanel()],['접기','M8 4l4 4 4-4M8 20l4-4 4 4M4 12h16','접기/펼치기 (Space)',()=>fold()],['삭제','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13','삭제 (Delete)',remove],['텍스트','M4 6h16M4 12h10M4 18h7M17 15v6M14 18h6','텍스트로 여러 항목 추가 (T)',()=>txOpen()]];
 BAR.forEach(([t,d,h,f])=>{const b=E('button');b.title=h;b.setAttribute('aria-label',h);b.append(svg(d),t);b.onclick=f;$('bar').append(b)});
 function bar(){const n=N[sel],b=$('bar');b.hidden=!n||pref.view!=='map';if(!n)return;const k=b.children;k[1].disabled=k[5].disabled=!n.p;k[4].disabled=!n.p||!kids(sel).length;k[4].lastChild.textContent=n.fold?'펼침':'접기'}
 function openPanel(){endEdit();pref.panel=true;lsT??=setTimeout(lsSave,250);render();if(pref.view==='map'&&sel)reveal(sel,innerWidth<=800)}
@@ -383,7 +411,7 @@ addEventListener('keydown',e=>{
 const copyEv=e=>{if(!free()||!sel||ed||!getSelection().isCollapsed)return;e.clipboardData.setData('text/plain',toText(sel,0,!N[sel].p));e.preventDefault();if(e.type==='cut')remove();else toast('항목을 복사했습니다.')};
 document.addEventListener('copy',copyEv);document.addEventListener('cut',copyEv);
 document.addEventListener('paste',e=>{const x=e.clipboardData?.getData('text/plain');if(ed&&e.target.closest?.('.t')){if(e.target.closest('.t').contentEditable!=='plaintext-only'){e.preventDefault();document.execCommand('insertText',false,x)}return}
-  if(!free()||!x?.trim())return;e.preventDefault();const to=sel||root().id,ns=parse(x);change(m=>{delete N[to].fold;for(const n of ns){if(!n.p)n.p=to;m.nodes.push(n)}if(!N[to].p)tidy(m.nodes)});sel=ns[0].id;render();reveal(sel);toast(`${ns.length}개 항목을 붙여 넣었습니다.`)});
+  if(!free()||!x?.trim())return;e.preventDefault();const to=sel||root().id,ns=parse(smart(x));change(m=>{delete N[to].fold;for(const n of ns){if(!n.p)n.p=to;m.nodes.push(n)}if(!N[to].p)tidy(m.nodes)});sel=ns[0].id;render();reveal(sel);toast(`${ns.length}개 항목을 붙여 넣었습니다.`)});
 
 /* ---------- 맵 관리 ---------- */
 function open(id){endEdit();cur=id;sel=filt=null;q=$('q').value='';U=[];R=[];if(!map()){empty();return}$('empty').hidden=true;for(const i in els)els[i].remove();els={};empty();render();fit(true);lsSave()}
@@ -423,7 +451,7 @@ $('enew').onclick=()=>$('dnew').showModal();$('dnx').onclick=()=>$('dnew').close
 const TP={'빈 맵':'새 마인드맵','프로젝트':'새 프로젝트\n  목표\n    달성 기준\n  일정\n    시작\n    중간 점검\n    완료\n  담당\n  위험 요소\n  필요한 자료','회의 정리':'회의 제목\n  안건\n  논의 내용\n  결정 사항\n  할 일','주간 계획':'이번 주\n  월요일\n  화요일\n  수요일\n  목요일\n  금요일\n  주말','결정하기':'무엇을 정할까\n  선택지 1\n    장점\n    단점\n  선택지 2\n    장점\n    단점\n  판단 기준'};
 for(const t in TP){const b=E('button','',t);b.onclick=()=>{$('dnew').close();create(fromText(TP[t]));edit(root().id)};$('tpl').append(b)}
 $('dgo').onclick=()=>{const t=$('src').value;if(!t.trim())return $('src').focus();$('dnew').close();$('src').value='';create(fromText(t))};
-$('keys').replaceChildren(...[['Tab','하위 항목 추가'],['Enter','같은 단계 항목 추가, 입력 중에는 입력 완료'],['F2, 두 번 클릭','제목 편집'],['Shift+Enter','편집 중 줄바꿈'],['방향키','항목 사이 이동'],['Ctrl+↑ ↓','순서 바꾸기'],['Space','접기와 펼치기'],['Delete','삭제'],['Ctrl+C, X, V','항목 복사, 잘라내기, 붙여넣기. 여러 줄 텍스트도 가지로 바뀝니다.'],['Ctrl+Z, Y','실행 취소, 다시 실행'],['Ctrl+F','검색. Enter로 다음 결과를 봅니다.'],['끌기','항목을 다른 항목 위에 놓으면 하위로, 위아래 끝에 놓으면 순서가 바뀝니다. 터치에서는 먼저 선택한 뒤 끕니다.'],['휠, 두 손가락','확대와 축소'],['빈 곳 끌기','화면 이동']].flatMap(([a,b])=>[E('dt','',a),E('dd','',b)]));
+$('keys').replaceChildren(...[['빠른 입력창','단어나 문장을 넣고 Enter. 관련 있는 가지 아래에 자동으로 붙습니다. "가지: 내용"으로 쓰면 그 가지에 넣고, 없는 가지면 새로 만듭니다. 쉼표로 여러 개를 한 번에 넣습니다.'],['T','여러 줄 텍스트를 미리보기와 함께 가지로 추가'],['Tab','하위 항목 추가'],['Enter','같은 단계 항목 추가, 입력 중에는 입력 완료'],['F2, 두 번 클릭','제목 편집'],['Shift+Enter','편집 중 줄바꿈'],['방향키','항목 사이 이동'],['Ctrl+↑ ↓','순서 바꾸기'],['Space','접기와 펼치기'],['Delete','삭제'],['Ctrl+C, X, V','항목 복사, 잘라내기, 붙여넣기. 여러 줄 텍스트도 가지로 바뀝니다.'],['Ctrl+Z, Y','실행 취소, 다시 실행'],['Ctrl+F','검색. Enter로 다음 결과를 봅니다.'],['끌기','항목을 다른 항목 위에 놓으면 하위로, 위아래 끝에 놓으면 순서가 바뀝니다. 터치에서는 먼저 선택한 뒤 끕니다.'],['휠, 두 손가락','확대와 축소'],['빈 곳 끌기','화면 이동']].flatMap(([a,b])=>[E('dt','',a),E('dd','',b)]));
 let tt;function toast(t,b,f){const e=$('toast');clearTimeout(tt);e.firstChild.textContent=t;e.lastChild.hidden=!b;e.lastChild.textContent=b||'';e.lastChild.onclick=()=>{e.hidden=true;f()};e.hidden=false;tt=setTimeout(()=>e.hidden=true,b?8000:3000)}
 for(const ev of['pagehide','visibilitychange'])addEventListener(ev,()=>{lsSave();pump()},true);
 let rw=0;const ro=new ResizeObserver(()=>{const w=S.clientWidth;if(rw&&w&&!ed&&map())V.x+=(w-rw)/2;if(w)rw=w;view()});ro.observe(S);
@@ -521,6 +549,47 @@ $('g_ok').onclick=()=>{const n=ghRead();if(n.repo!==G.repo||n.br!==G.br||n.dir!=
 $('g_x').onclick=()=>$('dgh').close();
 $('ghb').onclick=ghPush;act('m_ghp',ghPush);act('m_ghl',()=>ghPull());act('m_ghs',ghSet);
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'){e.preventDefault();ghPush()}},true);
+
+/* ---------- 텍스트로 항목 추가 ---------- */
+let txTo=null;
+function txOpen(){if(!map())return $('dnew').showModal();endEdit();txTo=sel&&N[sel]?sel:root().id;$('txto').textContent='추가 위치: "'+N[txTo].t.replace(/\n/g,' ')+'" 아래. 다른 위치에 넣으려면 닫고 항목을 먼저 선택하세요.';txPrev();$('dtxt').showModal();$('tx').focus()}
+function txNodes(){const t=$('tx').value;return t.trim()?parse(smart(t)):[]}
+function txPrev(){const ns=txNodes(),C={};for(const n of ns)(C[n.p||'']??=[]).push(n);const top=!N[txTo]?.p,used=kids(txTo).length;
+  const ul=(p,d)=>{const u=E('ul');(C[p]||[]).forEach((n,i)=>{const li=E('li'),sp=E('span','',(n.done?'✓ ':'')+n.t);if(d===0&&top)li.style.setProperty('--c',PAL[(used+i)%8]);else if(d===0)li.style.setProperty('--c',color(N[txTo]));li.append(sp);if(n.note)li.append(E('span','nt',n.note.split('\n')[0]));if(C[n.id])li.append(ul(n.id,d+1));u.append(li)});return u};
+  $('txp').replaceChildren(ns.length?ul('',0):E('small','','입력하면 여기에 가지 모양이 바로 보입니다.'));$('txn').textContent=ns.length?ns.length+'개 항목':''}
+function txAdd(){const ns=txNodes();if(!ns.length)return $('tx').focus();const to=N[txTo]?txTo:root().id;
+  change(m=>{delete N[to].fold;for(const n of ns){if(!n.p)n.p=to;m.nodes.push(n)}if(!N[to].p)tidy(m.nodes)});
+  $('dtxt').close();$('tx').value='';sel=ns[0].id;render();if(pref.view==='map')fit();toast(`${ns.length}개 항목을 추가했습니다.`,'되돌리기',()=>jump(U,R))}
+$('tx').addEventListener('input',txPrev);$('tx').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();txAdd()}});
+$('txgo').onclick=txAdd;$('txx').onclick=()=>$('dtxt').close();act('m_txt',txOpen);
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='t'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!ed&&!e.target.closest?.('input,textarea,[contenteditable=true],[contenteditable=plaintext-only],dialog')&&map()&&!document.querySelector('dialog[open]')){e.preventDefault();txOpen()}});
+
+/* ---------- 빠른 입력: 관련 가지를 찾아 자동 배치 ---------- */
+const JOS=/(으로|에서|에게|까지|부터|이랑|하고|은|는|이|가|을|를|에|의|로|와|과|도|만)$/;
+const toks=t=>(t.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).map(w=>w.length>=3?w.replace(JOS,''):w).filter(w=>w.length>=2);
+function sim(a,b){let s=0;for(const x of a)for(const y of b){if(x===y)s+=3;else if(x.length>=2&&y.length>=2&&(x.includes(y)||y.includes(x)))s+=2}return s}
+function place(text){ // → [부모 id, 제목, 새 가지 이름 또는 null]
+  const r=root(),m=text.match(/^([^:：>]{1,30})\s*[:：>]\s*(.+)$/);
+  if(m&&!/https?$/i.test(m[1].trim())){const k=m[1].trim(),hit=map().nodes.find(n=>n.p&&n.t.replace(/\n/g,' ').trim()===k);return hit?[hit.id,m[2].trim()]:[r.id,m[2].trim(),k]}
+  const T=toks(text);let best=null,bs=0;
+  for(const n of map().nodes){if(!n.p)continue;const top1=n.p===r.id,ks=kids(n.id);if(!top1&&!ks.length)continue;
+    const sc=sim(T,toks(n.t))*3+ks.reduce((s,c)=>s+sim(T,toks(c.t)),0)+(top1?0:.5);
+    if(sc>bs){bs=sc;best=n}}
+  if(best)return[best.id,text];return[r.id,text]
+}
+function quick(raw){
+  const parts=raw.split(/\s*(?:,|，|、|;|；)\s*/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;
+  endEdit();hist(snap());const added=[];
+  for(const t of parts){let[p,title,branch]=place(t);
+    if(branch){const b=newNode(root().id);b.t=branch;index();p=b.id}
+    delete N[p].fold;const n=newNode(p);n.t=title;index();added.push(n)}
+  touch();if(filt&&!added.every(n=>under(n.id,filt)))filt=null;sel=added[added.length-1].id;render();if(pref.view==='map')reveal(sel);
+  const where=[...new Set(added.map(n=>N[n.p].t.replace(/\n/g,' ')))];
+  toast(`"${where.join('", "')}" 아래에 넣었습니다.`,'되돌리기',()=>jump(U,R))
+}
+if(innerWidth<=640)$('qi').placeholder='입력 후 Enter: 자동 배치';
+$('quick').onsubmit=e=>{e.preventDefault();const v=$('qi').value;if(!v.trim()||!map())return;quick(v);$('qi').value=''};
+$('qi').addEventListener('keydown',e=>{if(e.key==='Escape')$('qi').blur();e.stopPropagation()});
 
 ghBadge();
 if(location.protocol==='https:'&&'serviceWorker'in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
