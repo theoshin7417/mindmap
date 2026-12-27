@@ -115,7 +115,7 @@ dialog h2{margin:0 0 12px;font-size:22px}dialog .r{display:flex;gap:8px;justify-
 <div id="menu" popover>
 <button id="m_new">새 마인드맵</button><button id="m_txt">텍스트로 항목 추가 <kbd>T</kbd></button><button id="m_dup">이 맵 복제</button><button id="m_dir">배치 바꾸기</button><button id="m_fold">모두 접기 또는 펼치기</button><hr>
 <button id="m_png">PNG 이미지로 저장</button><button id="m_md">텍스트(Markdown)로 저장</button><button id="m_copy">텍스트로 복사</button><button id="m_bak">모든 맵 백업 (JSON)</button><button id="m_res">파일 불러오기 (JSON, Markdown)</button><hr><button id="m_ghp">GitHub에 저장 <kbd>Ctrl+S</kbd></button><button id="m_ghl">GitHub에서 불러오기</button><button id="m_ghs">GitHub 연결 설정</button><button id="m_ais">AI 문장 분석 설정 (Gemini)</button><hr>
-<button id="m_app" hidden>데스크톱 앱으로 설치</button><button id="m_key">사용법과 단축키</button><small style="display:block;padding:4px 12px;color:var(--mut);font-size:12px">버전 2026-12-27b</small><input id="file" type="file" accept=".json,.md,application/json,text/markdown" hidden></div>
+<button id="m_app" hidden>데스크톱 앱으로 설치</button><button id="m_key">사용법과 단축키</button><small style="display:block;padding:4px 12px;color:var(--mut);font-size:12px">버전 2026-12-27c</small><input id="file" type="file" accept=".json,.md,application/json,text/markdown" hidden></div>
 <dialog id="dnew" aria-labelledby="dnh"><h2 id="dnh">새 마인드맵</h2><div id="tpl"></div>
 <label for="src">텍스트로 만들기</label><textarea id="src" rows="8" placeholder="프로젝트&#10;  준비&#10;    자료 수집&#10;  실행"></textarea><small>들여쓰기, 글머리 기호(-), 제목(#)을 단계로 인식합니다.</small>
 <div class="r"><button id="dnx">닫기</button><button class="pri" id="dgo">텍스트로 만들기</button></div></dialog>
@@ -606,7 +606,7 @@ async function gem(path,opt={},key=A.key){const r=await fetch(GB+path,{...opt,he
 async function models(key){const out=[];let t='';do{const j=await gem('models?pageSize=200'+(t?'&pageToken='+t:''),{},key);for(const m of j.models||[])if((m.supportedGenerationMethods||[]).includes('generateContent'))out.push(m.name.replace(/^models\//,''));t=j.nextPageToken||''}while(t);
   const ok=out.filter(n=>/gemini/i.test(n)&&!/(image|tts|audio|live|embed|vision|learnlm|robotics|computer|native)/i.test(n));
   const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0),rank=n=>(/flash/.test(n)?2:/pro/.test(n)?1:0)-(/lite/.test(n)?.5:0)-(/(preview|exp)/.test(n)?.3:0);
-  return ok.sort((a,b)=>ver(b)-ver(a)||rank(b)-rank(a)||a.localeCompare(b))}
+  const good=n=>/flash/.test(n)&&!/(lite|preview|exp|latest)/.test(n)?1:0;return ok.sort((a,b)=>good(b)-good(a)||ver(b)-ver(a)||rank(b)-rank(a)||a.localeCompare(b))}
 const AIS={type:'OBJECT',properties:{items:{type:'ARRAY',items:{type:'OBJECT',properties:{ref:{type:'STRING'},title:{type:'STRING'},note:{type:'STRING'},parent:{type:'STRING'}},required:['ref','title','parent'],propertyOrdering:['ref','title','note','parent']}}},required:['items']};
 const AIP=`너는 마인드맵 정리 도우미다. 사용자가 입력한 단어나 문장을 분석해 마인드맵 항목으로 나누고, 현재 맵에서 뜻이 가장 잘 맞는 위치에 배치한다.
 규칙:
