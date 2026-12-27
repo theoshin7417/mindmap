@@ -32,7 +32,7 @@ header{display:flex;align-items:center;gap:4px;padding:8px 12px;border-bottom:1p
 #ghb{position:relative;font-weight:700}#ghb.on{background:var(--ink);color:var(--bg)}#ghn{min-width:20px;height:20px;border-radius:10px;background:#c7263e;color:#fff;font-size:12px;line-height:20px;text-align:center;padding:0 5px}
 @media(max-width:640px){#ghb{padding:0 10px;gap:6px}#ghn{margin-left:2px}}
 #txp{border:1px solid var(--line);border-radius:10px;padding:8px 12px;max-height:34vh;overflow:auto;font-size:15px;min-height:48px}#txp ul{margin:0;padding-left:18px}#txp>ul{padding-left:4px;list-style:none}#txp li{margin:2px 0}#txp li>span{display:inline-block;padding:1px 8px;border-radius:6px;border:1px solid var(--line)}#txp>ul>li>span{background:var(--c);color:#fff;border-color:var(--c);font-weight:700}#txp .nt{color:var(--mut);font-size:13px;margin-left:6px}
-#quick{position:absolute;left:14px;top:14px;z-index:3;display:flex;align-items:center;gap:6px;background:var(--pane);border:1.5px solid var(--ink);border-radius:12px;padding:0 4px 0 10px;width:min(440px,calc(100% - 170px));box-shadow:0 4px 14px #0001}#quick input{border:0;padding:0 4px;min-height:44px;background:none}#quick input:focus{outline:none}#quick:focus-within{box-shadow:0 0 0 3px color-mix(in oklab,var(--act),transparent 70%)}
+#quick{position:absolute;left:14px;top:14px;z-index:3;display:flex;align-items:center;gap:6px;background:var(--pane);border:1.5px solid var(--ink);border-radius:12px;padding:0 4px 0 10px;width:min(440px,calc(100% - 170px));box-shadow:0 4px 14px #0001}#quick textarea{border:0;padding:11px 4px;min-height:44px;max-height:30vh;background:none;resize:none;line-height:1.4;display:block}#quick textarea:focus{outline:none}#quick{align-items:flex-start}#quick>svg{margin-top:12px}#qai{font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--ink);color:var(--bg);margin:12px 4px 0 0;flex:none}#quick.busy{opacity:.6;pointer-events:none}#quick:focus-within{box-shadow:0 0 0 3px color-mix(in oklab,var(--act),transparent 70%)}
 @media(max-width:640px){#quick{left:8px;top:8px;width:calc(100% - 126px)}}
 </style>
 <header>
@@ -86,7 +86,7 @@ main{flex:1;position:relative;overflow:hidden;display:flex}
 </style>
 <main>
 <div id="stage" tabindex="0" role="tree" aria-label="마인드맵 캔버스"><div id="world"><svg id="edges" aria-hidden="true"></svg></div>
-<form id="quick" autocomplete="off"><svg class="i" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input id="qi" enterkeyhint="done" placeholder="단어나 문장 입력 후 Enter: 맞는 가지에 자동 배치" aria-label="빠른 입력. 입력하면 관련 있는 가지 아래에 자동으로 배치합니다"></form>
+<form id="quick" autocomplete="off"><svg class="i" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><textarea id="qi" rows="1" enterkeyhint="send" placeholder="단어나 문장 입력 후 Enter: 맞는 가지에 자동 배치" aria-label="빠른 입력. 입력하면 관련 있는 가지 아래에 자동으로 배치합니다"></textarea><span id="qai" hidden>AI</span></form>
 <div id="zoom"><button class="z" id="zo" aria-label="축소">−</button><button class="z" id="zp" title="100%로 보기">100%</button><button class="z" id="zi" aria-label="확대">+</button><button id="zf" title="전체 맞춤 (Ctrl+0)">전체 맞춤</button></div>
 <div id="bar" role="toolbar" aria-label="선택한 항목 편집" hidden></div></div>
 <div id="cards" hidden></div>
@@ -114,7 +114,7 @@ dialog h2{margin:0 0 12px;font-size:22px}dialog .r{display:flex;gap:8px;justify-
 <div id="mlist" popover></div>
 <div id="menu" popover>
 <button id="m_new">새 마인드맵</button><button id="m_txt">텍스트로 항목 추가 <kbd>T</kbd></button><button id="m_dup">이 맵 복제</button><button id="m_dir">배치 바꾸기</button><button id="m_fold">모두 접기 또는 펼치기</button><hr>
-<button id="m_png">PNG 이미지로 저장</button><button id="m_md">텍스트(Markdown)로 저장</button><button id="m_copy">텍스트로 복사</button><button id="m_bak">모든 맵 백업 (JSON)</button><button id="m_res">파일 불러오기 (JSON, Markdown)</button><hr><button id="m_ghp">GitHub에 저장 <kbd>Ctrl+S</kbd></button><button id="m_ghl">GitHub에서 불러오기</button><button id="m_ghs">GitHub 연결 설정</button><hr>
+<button id="m_png">PNG 이미지로 저장</button><button id="m_md">텍스트(Markdown)로 저장</button><button id="m_copy">텍스트로 복사</button><button id="m_bak">모든 맵 백업 (JSON)</button><button id="m_res">파일 불러오기 (JSON, Markdown)</button><hr><button id="m_ghp">GitHub에 저장 <kbd>Ctrl+S</kbd></button><button id="m_ghl">GitHub에서 불러오기</button><button id="m_ghs">GitHub 연결 설정</button><button id="m_ais">AI 문장 분석 설정 (Gemini)</button><hr>
 <button id="m_app" hidden>데스크톱 앱으로 설치</button><button id="m_key">사용법과 단축키</button><input id="file" type="file" accept=".json,.md,application/json,text/markdown" hidden></div>
 <dialog id="dnew" aria-labelledby="dnh"><h2 id="dnh">새 마인드맵</h2><div id="tpl"></div>
 <label for="src">텍스트로 만들기</label><textarea id="src" rows="8" placeholder="프로젝트&#10;  준비&#10;    자료 수집&#10;  실행"></textarea><small>들여쓰기, 글머리 기호(-), 제목(#)을 단계로 인식합니다.</small>
@@ -125,6 +125,14 @@ dialog h2{margin:0 0 12px;font-size:22px}dialog .r{display:flex;gap:8px;justify-
 <label for="tx">생각나는 대로 적으세요</label><textarea id="tx" rows="7" placeholder="한 줄에 한 항목씩 적습니다.&#10;들여쓰기, -, 1. 은 단계로 바뀝니다.&#10;주제: 항목1, 항목2 → 주제 아래 항목 2개&#10;빈 줄로 나눈 문단은 첫 줄이 주제가 됩니다."></textarea>
 <label>미리보기 <small id="txn"></small></label><div id="txp"></div>
 <div class="r"><button id="txx">닫기</button><button class="pri" id="txgo">추가 <kbd style="color:inherit">Ctrl+Enter</kbd></button></div></dialog>
+<dialog id="dai" aria-labelledby="daih"><h2 id="daih">AI 문장 분석 설정</h2>
+<small>빠른 입력창에 쓴 문장을 Gemini가 분석해 항목으로 나누고, 뜻이 맞는 가지에 배치합니다. 인터넷이 없으면 단어 일치 방식으로 자동 전환됩니다.</small>
+<label for="a_key">Gemini API 키</label><input id="a_key" type="password" autocomplete="off" placeholder="AIza...">
+<small>Google AI Studio(aistudio.google.com)의 Get API key에서 만듭니다. 키는 이 브라우저에만 저장합니다. 무료 등급 입력은 Google이 서비스 개선에 쓸 수 있습니다.</small>
+<label for="a_model">모델</label><select id="a_model" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px"><option value="">연결 확인을 누르면 목록을 불러옵니다</option></select>
+<label class="ck" for="a_on" style="display:flex;gap:10px;align-items:center"><input id="a_on" type="checkbox" style="width:22px;height:22px">빠른 입력에 AI 분석 사용</label>
+<p id="a_msg" role="status"></p>
+<div class="r"><button id="a_x">닫기</button><button id="a_test">연결 확인</button><button class="pri" id="a_ok">저장</button></div></dialog>
 <dialog id="dgh" aria-labelledby="dghh"><h2 id="dghh">GitHub 연결 설정</h2>
 <small>맵을 GitHub 저장소에 Markdown 파일로 저장합니다. Claude는 이 파일을 읽어 참고할 수 있습니다. 토큰은 이 브라우저에만 저장합니다.</small>
 <label for="g_repo">저장소 (owner/이름)</label><input id="g_repo" placeholder="내아이디/저장소이름">
@@ -588,8 +596,55 @@ function quick(raw){
   toast(`"${where.join('", "')}" 아래에 넣었습니다.`,'되돌리기',()=>jump(U,R))
 }
 if(innerWidth<=640)$('qi').placeholder='입력 후 Enter: 자동 배치';
-$('quick').onsubmit=e=>{e.preventDefault();const v=$('qi').value;if(!v.trim()||!map())return;quick(v);$('qi').value=''};
-$('qi').addEventListener('keydown',e=>{if(e.key==='Escape')$('qi').blur();e.stopPropagation()});
+/* ---------- AI 문장 분석 (Gemini API) ---------- */
+const AK='mindmap.ai';let A={key:'',model:'',on:true};try{Object.assign(A,JSON.parse(localStorage.getItem(AK)||'{}'))}catch{}
+const GB='https://generativelanguage.googleapis.com/v1beta/';
+const aiReady=()=>A.on&&A.key&&A.model&&navigator.onLine;
+const aiMark=()=>{$('qai').hidden=!(A.on&&A.key&&A.model);$('qi').placeholder=aiReady()?(innerWidth<=640?'문장 입력 후 Enter: AI 정리':'문장을 쓰고 Enter: AI가 나눠서 맞는 가지에 배치 (Shift+Enter 줄바꿈)'):(innerWidth<=640?'입력 후 Enter: 자동 배치':'단어나 문장 입력 후 Enter: 맞는 가지에 자동 배치');$('qai').title=navigator.onLine?'AI 분석 사용 중 ('+A.model+')':'오프라인: 단어 일치 방식'};
+async function gem(path,opt={},key=A.key){const r=await fetch(GB+path,{...opt,headers:{'x-goog-api-key':key,...(opt.body?{'Content-Type':'application/json'}:{})}});let j=null;try{j=await r.json()}catch{}
+  if(!r.ok){const m=j?.error?.message||'';throw new Error(r.status===400&&/key/i.test(m)?'API 키가 올바르지 않습니다':r.status===403?'API 키 권한이 없습니다':r.status===429?'무료 사용량 한도를 넘었습니다. 잠시 뒤 다시 시도하세요':'Gemini 오류 '+r.status+(m?': '+m.slice(0,120):''))}return j}
+async function models(key){const out=[];let t='';do{const j=await gem('models?pageSize=200'+(t?'&pageToken='+t:''),{},key);for(const m of j.models||[])if((m.supportedGenerationMethods||[]).includes('generateContent'))out.push(m.name.replace(/^models\//,''));t=j.nextPageToken||''}while(t);
+  const ok=out.filter(n=>/gemini/i.test(n)&&!/(image|tts|audio|live|embed|vision|learnlm|robotics|computer|native)/i.test(n));
+  const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0),rank=n=>(/flash/.test(n)?2:/pro/.test(n)?1:0)-(/lite/.test(n)?.5:0)-(/(preview|exp)/.test(n)?.3:0);
+  return ok.sort((a,b)=>ver(b)-ver(a)||rank(b)-rank(a)||a.localeCompare(b))}
+const AIS={type:'OBJECT',properties:{items:{type:'ARRAY',items:{type:'OBJECT',properties:{ref:{type:'STRING'},title:{type:'STRING'},note:{type:'STRING'},parent:{type:'STRING'}},required:['ref','title','parent'],propertyOrdering:['ref','title','note','parent']}}},required:['items']};
+const AIP=`너는 마인드맵 정리 도우미다. 사용자가 입력한 단어나 문장을 분석해 마인드맵 항목으로 나누고, 현재 맵에서 뜻이 가장 잘 맞는 위치에 배치한다.
+규칙:
+- 입력 하나에 여러 내용이 있으면 항목을 나눈다. 단어 하나면 항목 하나다.
+- title은 짧은 명사형으로 쓴다(한국어 기준 20자 안팎). 입력의 언어와 고유명사, 숫자, 날짜는 그대로 쓴다. 입력에 없는 사실을 만들지 않는다.
+- 제목에 다 담지 못한 세부 내용(이유, 조건, 기한 등)이 있으면 note에 원문 표현대로 짧게 넣는다. 없으면 빈 문자열.
+- parent에는 기존 항목의 id를 넣는다. 뜻이 맞는 기존 가지가 없으면 새 상위 항목을 먼저 만들고(그 항목의 parent는 ROOT 또는 기존 id), 하위 항목의 parent에 그 ref를 넣는다. 중심 주제 바로 아래는 ROOT.
+- 새 상위 항목은 꼭 필요할 때만 만든다. 기존 가지 이름과 같은 뜻의 새 가지를 만들지 않는다.
+- ref는 n1, n2처럼 순서대로 붙인다. parent에는 자기보다 앞에 나온 ref만 쓴다.`;
+function mapText(){const r=root(),L=[];(function w(n,d){if(L.length>400)return;L.push(`${'  '.repeat(d)}[${n.p?n.id:'ROOT'}] ${n.t.replace(/\n/g,' ').slice(0,80)}`);for(const c of kids(n.id))w(c,d+1)})(r,0);return L.join('\n')}
+async function aiPlace(text){
+  const body={systemInstruction:{parts:[{text:AIP}]},contents:[{role:'user',parts:[{text:'현재 마인드맵 (들여쓰기 = 단계, [id]):\n'+mapText()+'\n\n입력:\n'+text}]}],generationConfig:{responseMimeType:'application/json',responseSchema:AIS,temperature:0.2}};
+  const j=await gem('models/'+encodeURIComponent(A.model)+':generateContent',{method:'POST',body:JSON.stringify(body)});
+  const c=j?.candidates?.[0];if(!c)throw new Error(j?.promptFeedback?.blockReason?'Gemini가 이 입력을 처리하지 않았습니다 ('+j.promptFeedback.blockReason+')':'Gemini 응답이 비어 있습니다');
+  const raw=(c.content?.parts||[]).map(p=>p.text||'').join('');let out;try{out=JSON.parse(raw)}catch{throw new Error('Gemini 응답을 읽지 못했습니다'+(c.finishReason&&c.finishReason!=='STOP'?' ('+c.finishReason+')':''))}
+  const its=(out.items||[]).filter(x=>x&&typeof x.title==='string'&&x.title.trim()).slice(0,60);if(!its.length)throw new Error('나눌 항목을 찾지 못했습니다');
+  endEdit();hist(snap());const RF={},added=[],r=root();
+  for(const x of its){let p=x.parent==='ROOT'?r.id:N[x.parent]?x.parent:RF[x.parent]||r.id;const t=x.title.trim().slice(0,200);
+    const same=kids(p).find(k=>k.t.replace(/\n/g,' ').trim()===t);if(same){RF[x.ref]=same.id;continue}
+    delete N[p].fold;const n=newNode(p);n.t=t;const nt=(x.note||'').trim();if(nt&&nt!==t)n.note=nt;index();RF[x.ref]=n.id;added.push(n)}
+  if(!added.length){U.pop();toast('이미 같은 항목이 있어 추가하지 않았습니다.');return}
+  touch();if(filt&&!added.every(n=>under(n.id,filt)))filt=null;sel=added[added.length-1].id;render();if(pref.view==='map')reveal(sel);
+  const where=[...new Set(added.map(n=>N[n.p].t.replace(/\n/g,' ')))].slice(0,3);
+  toast(`AI가 ${added.length}개 항목을 "${where.join('", "')}" 아래에 배치했습니다.`,'되돌리기',()=>jump(U,R))
+}
+async function submitQuick(){const v=$('qi').value;if(!v.trim()||!map())return;
+  if(aiReady()){$('quick').classList.add('busy');stat('AI 분석 중');try{await aiPlace(v);$('qi').value='';qiFit()}catch(e){toast(e.message+'. 단어 일치 방식으로 넣으려면 다시 Enter를 누르세요.');A.skip=true}finally{$('quick').classList.remove('busy');stat(navigator.onLine?'':'오프라인');$('qi').focus()}return}
+  quick(v.replace(/\n+/g,', '));$('qi').value='';qiFit()}
+const qiFit=()=>{const t=$('qi');t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+$('qi').addEventListener('input',()=>{qiFit();A.skip=false});
+$('quick').onsubmit=e=>{e.preventDefault();submitQuick()};
+$('qi').addEventListener('keydown',e=>{if(e.key==='Escape')$('qi').blur();else if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(A.skip&&$('qi').value.trim()){A.skip=false;quick($('qi').value.replace(/\n+/g,', '));$('qi').value='';qiFit()}else submitQuick()}e.stopPropagation()});
+function aiSet(){$('a_key').value=A.key;$('a_on').checked=A.on;const s=$('a_model');if(A.model&&![...s.options].some(o=>o.value===A.model))s.prepend(new Option(A.model,A.model));s.value=A.model||'';$('a_msg').textContent='';$('dai').showModal()}
+$('a_test').onclick=async()=>{const k=$('a_key').value.trim();if(!k)return $('a_msg').textContent='API 키를 넣으세요.';$('a_msg').textContent='확인 중…';
+  try{const ms=await models(k);if(!ms.length)throw new Error('쓸 수 있는 모델이 없습니다');const s=$('a_model'),keep=s.value;s.replaceChildren(...ms.map(m=>new Option(m,m)));s.value=ms.includes(keep)?keep:ms[0];$('a_msg').textContent=`연결되었습니다. 모델 ${ms.length}개 중 ${s.value}를 골랐습니다. 다른 모델을 고를 수도 있습니다.`}catch(e){$('a_msg').textContent=e.message}};
+$('a_ok').onclick=()=>{A={key:$('a_key').value.trim(),model:$('a_model').value,on:$('a_on').checked};localStorage.setItem(AK,JSON.stringify(A));aiMark();$('dai').close();toast(A.key&&A.model?'AI 설정을 저장했습니다.':'모델이 없습니다. 연결 확인을 먼저 누르세요.')};
+$('a_x').onclick=()=>$('dai').close();act('m_ais',aiSet);
+addEventListener('online',aiMark);addEventListener('offline',aiMark);aiMark();
 
 ghBadge();
 if(location.protocol==='https:'&&'serviceWorker'in navigator&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
