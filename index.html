@@ -366,7 +366,7 @@ for(const i of['',...Object.keys(IC)]){const b=E('button');b.dataset.i=i;b.setAt
 /* ---------- 포인터 ---------- */
 const S=$('stage'),P=new Map;let g=null,moved=false,last={i:null,t:0},drop=null;
 const nodeAt=t=>t instanceof Element?t.closest('.n')?.dataset.id:null;
-S.addEventListener('pointerdown',e=>{if(e.target.closest('#bar,#zoom,.f'))return;const i=nodeAt(e.target);if(ed&&i===ed)return;if(ed)endEdit();blurField();if(document.activeElement===$('q'))$('q').blur();
+S.addEventListener('pointerdown',e=>{if(e.target.closest('#bar,#zoom,#quick,.f'))return;const i=nodeAt(e.target);if(ed&&i===ed)return;if(ed)endEdit();blurField();if(document.activeElement===$('q'))$('q').blur();
   P.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
   if(P.size===1)g={id:e.pointerId,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,n:i,mouse:e.pointerType==='mouse'};
   else if(P.size===2){endDrag();const[a,b]=[...P.values()];g={pinch:Math.hypot(a[0]-b[0],a[1]-b[1]),k:V.k,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2};moved=true}});
@@ -384,8 +384,8 @@ function mark(d){if(drop)els[drop.t]?.classList.remove('in','bef','aft');drop=d;
 function endDrag(){g?.gh?.remove();S.classList.remove('pan')}
 const up=e=>{if(!P.delete(e.pointerId))return;const d=drop,w=g;endDrag();mark(null);if(P.size)return;g=null;if(e.type==='pointerup'&&w?.mode==='drag'&&d)move(w.n,d.t,d.how,d.side)};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
-S.addEventListener('click',e=>{const f=e.target.closest('.f');if(f)return fold(nodeAt(f));if(e.target.closest('#bar,#zoom')||moved)return;const i=nodeAt(e.target);if(ed&&ed===i)return;const now=Date.now();if(i&&last.i===i&&now-last.t<380){last.i=null;return edit(i)}last={i,t:now};select(i||null)});
-S.addEventListener('wheel',e=>{if(e.target.closest('#bar,#zoom'))return;e.preventDefault();const r=rect();if(!e.ctrlKey&&(e.shiftKey||e.deltaX)){V.x-=e.deltaX||e.deltaY;if(!e.shiftKey)V.y-=e.deltaY;return view()}const dy=e.deltaY*(e.deltaMode?30:1);zoomAt(V.k*Math.exp(-Math.max(-120,Math.min(120,dy))*(e.ctrlKey?.008:.0016)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+S.addEventListener('click',e=>{const f=e.target.closest('.f');if(f)return fold(nodeAt(f));if(e.target.closest('#bar,#zoom,#quick')||moved)return;const i=nodeAt(e.target);if(ed&&ed===i)return;const now=Date.now();if(i&&last.i===i&&now-last.t<380){last.i=null;return edit(i)}last={i,t:now};select(i||null)});
+S.addEventListener('wheel',e=>{if(e.target.closest('#bar,#zoom,#quick'))return;e.preventDefault();const r=rect();if(!e.ctrlKey&&(e.shiftKey||e.deltaX)){V.x-=e.deltaX||e.deltaY;if(!e.shiftKey)V.y-=e.deltaY;return view()}const dy=e.deltaY*(e.deltaMode?30:1);zoomAt(V.k*Math.exp(-Math.max(-120,Math.min(120,dy))*(e.ctrlKey?.008:.0016)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 S.addEventListener('input',e=>{if(!ed||!e.target.classList.contains('t'))return;N[ed].t=e.target.innerText.replace(/\u00a0/g,' ').replace(/\n$/,'');if(!N[ed].t)e.target.textContent='';touch();draw();panel();if(!N[ed].p)$('ttl').textContent=N[ed].t});
 const zc=k=>{const r=rect();zoomAt(k,r.width/2,r.height/2)};$('zi').onclick=()=>zc(V.k*1.2);$('zo').onclick=()=>zc(V.k/1.2);$('zp').onclick=()=>zc(1);$('zf').onclick=()=>fit();
 
