@@ -115,7 +115,7 @@ dialog h2{margin:0 0 12px;font-size:22px}dialog .r{display:flex;gap:8px;justify-
 <div id="menu" popover>
 <button id="m_new">새 마인드맵</button><button id="m_txt">텍스트로 항목 추가 <kbd>T</kbd></button><button id="m_dup">이 맵 복제</button><button id="m_dir">배치 바꾸기</button><button id="m_fold">모두 접기 또는 펼치기</button><hr>
 <button id="m_png">PNG 이미지로 저장</button><button id="m_md">텍스트(Markdown)로 저장</button><button id="m_copy">텍스트로 복사</button><button id="m_bak">모든 맵 백업 (JSON)</button><button id="m_res">파일 불러오기 (JSON, Markdown)</button><hr><button id="m_ghp">GitHub에 저장 <kbd>Ctrl+S</kbd></button><button id="m_ghl">GitHub에서 불러오기</button><button id="m_ghs">GitHub 연결 설정</button><button id="m_ais">AI 문장 분석 설정 (Gemini)</button><hr>
-<button id="m_app" hidden>데스크톱 앱으로 설치</button><button id="m_key">사용법과 단축키</button><small style="display:block;padding:4px 12px;color:var(--mut);font-size:12px">버전 2026-12-27c</small><input id="file" type="file" accept=".json,.md,application/json,text/markdown" hidden></div>
+<button id="m_app" hidden>데스크톱 앱으로 설치</button><button id="m_key">사용법과 단축키</button><small style="display:block;padding:4px 12px;color:var(--mut);font-size:12px">버전 2026-12-27d</small><input id="file" type="file" accept=".json,.md,application/json,text/markdown" hidden></div>
 <dialog id="dnew" aria-labelledby="dnh"><h2 id="dnh">새 마인드맵</h2><div id="tpl"></div>
 <label for="src">텍스트로 만들기</label><textarea id="src" rows="8" placeholder="프로젝트&#10;  준비&#10;    자료 수집&#10;  실행"></textarea><small>들여쓰기, 글머리 기호(-), 제목(#)을 단계로 인식합니다.</small>
 <div class="r"><button id="dnx">닫기</button><button class="pri" id="dgo">텍스트로 만들기</button></div></dialog>
@@ -602,7 +602,7 @@ const GB='https://generativelanguage.googleapis.com/v1beta/';
 const aiReady=()=>A.on&&A.key&&A.model&&navigator.onLine;
 const aiMark=()=>{$('qai').hidden=!(A.on&&A.key&&A.model);$('qi').placeholder=aiReady()?(innerWidth<=640?'문장 입력 후 Enter: AI 정리':'문장을 쓰고 Enter: AI가 나눠서 맞는 가지에 배치 (Shift+Enter 줄바꿈)'):(innerWidth<=640?'입력 후 Enter: 자동 배치':'단어나 문장 입력 후 Enter: 맞는 가지에 자동 배치');$('qai').title=navigator.onLine?'AI 분석 사용 중 ('+A.model+')':'오프라인: 단어 일치 방식'};
 async function gem(path,opt={},key=A.key){const r=await fetch(GB+path,{...opt,headers:{'x-goog-api-key':key,...(opt.body?{'Content-Type':'application/json'}:{})}});let j=null;try{j=await r.json()}catch{}
-  if(!r.ok){const m=j?.error?.message||'';throw new Error(r.status===400&&/key/i.test(m)?'API 키가 올바르지 않습니다':r.status===403?'API 키 권한이 없습니다':r.status===429?'무료 사용량 한도를 넘었습니다. 잠시 뒤 다시 시도하세요':'Gemini 오류 '+r.status+(m?': '+m.slice(0,120):''))}return j}
+  if(!r.ok){const m=j?.error?.message||'';const er=new Error(r.status===400&&/key/i.test(m)?'API 키가 올바르지 않습니다':r.status===403?'API 키 권한이 없습니다':r.status===429?'무료 사용량 한도를 넘었습니다. 잠시 뒤 다시 시도하세요':'Gemini 오류 '+r.status+(m?': '+m.slice(0,120):''));er.status=r.status;throw er}return j}
 async function models(key){const out=[];let t='';do{const j=await gem('models?pageSize=200'+(t?'&pageToken='+t:''),{},key);for(const m of j.models||[])if((m.supportedGenerationMethods||[]).includes('generateContent'))out.push(m.name.replace(/^models\//,''));t=j.nextPageToken||''}while(t);
   const ok=out.filter(n=>/gemini/i.test(n)&&!/(image|tts|audio|live|embed|vision|learnlm|robotics|computer|native)/i.test(n));
   const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0),rank=n=>(/flash/.test(n)?2:/pro/.test(n)?1:0)-(/lite/.test(n)?.5:0)-(/(preview|exp)/.test(n)?.3:0);
@@ -617,9 +617,9 @@ const AIP=`너는 마인드맵 정리 도우미다. 사용자가 입력한 단�
 - 새 상위 항목은 꼭 필요할 때만 만든다. 기존 가지 이름과 같은 뜻의 새 가지를 만들지 않는다.
 - ref는 n1, n2처럼 순서대로 붙인다. parent에는 자기보다 앞에 나온 ref만 쓴다.`;
 function mapText(){const r=root(),L=[];(function w(n,d){if(L.length>400)return;L.push(`${'  '.repeat(d)}[${n.p?n.id:'ROOT'}] ${n.t.replace(/\n/g,' ').slice(0,80)}`);for(const c of kids(n.id))w(c,d+1)})(r,0);return L.join('\n')}
-async function aiPlace(text){
+async function aiPlace(text,model=A.model){
   const body={systemInstruction:{parts:[{text:AIP}]},contents:[{role:'user',parts:[{text:'현재 마인드맵 (들여쓰기 = 단계, [id]):\n'+mapText()+'\n\n입력:\n'+text}]}],generationConfig:{responseMimeType:'application/json',responseSchema:AIS,temperature:0.2}};
-  const j=await gem('models/'+encodeURIComponent(A.model)+':generateContent',{method:'POST',body:JSON.stringify(body)});
+  let j;try{j=await gem('models/'+encodeURIComponent(model)+':generateContent',{method:'POST',body:JSON.stringify(body)})}catch(e){if(e.status===429&&!A.fb){try{const ms=await models(A.key);A.fb=ms.filter(m=>/flash-lite$/.test(m)).sort((a,b)=>parseFloat((b.match(/(\d+(?:\.\d+)?)/)||[])[1])-parseFloat((a.match(/(\d+(?:\.\d+)?)/)||[])[1]))[0]||'';localStorage.setItem(AK,JSON.stringify(A))}catch{}}if(e.status===429&&A.fb&&model!==A.fb){toast(model+' 한도를 넘어 '+A.fb+'로 다시 시도합니다.');return aiPlace(text,A.fb)}throw e}
   const c=j?.candidates?.[0];if(!c)throw new Error(j?.promptFeedback?.blockReason?'Gemini가 이 입력을 처리하지 않았습니다 ('+j.promptFeedback.blockReason+')':'Gemini 응답이 비어 있습니다');
   const raw=(c.content?.parts||[]).map(p=>p.text||'').join('');let out;try{out=JSON.parse(raw)}catch{throw new Error('Gemini 응답을 읽지 못했습니다'+(c.finishReason&&c.finishReason!=='STOP'?' ('+c.finishReason+')':''))}
   const its=(out.items||[]).filter(x=>x&&typeof x.title==='string'&&x.title.trim()).slice(0,60);if(!its.length)throw new Error('나눌 항목을 찾지 못했습니다');
@@ -641,8 +641,8 @@ $('quick').onsubmit=e=>{e.preventDefault();submitQuick()};
 $('qi').addEventListener('keydown',e=>{if(e.key==='Escape')$('qi').blur();else if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();if(A.skip&&$('qi').value.trim()){A.skip=false;quick($('qi').value.replace(/\n+/g,', '));$('qi').value='';qiFit()}else submitQuick()}e.stopPropagation()});
 function aiSet(){$('a_key').value=A.key;$('a_on').checked=A.on;const s=$('a_model');if(A.model&&![...s.options].some(o=>o.value===A.model))s.prepend(new Option(A.model,A.model));s.value=A.model||'';$('a_msg').textContent='';$('dai').showModal()}
 $('a_test').onclick=async()=>{const k=$('a_key').value.trim();if(!k)return $('a_msg').textContent='API 키를 넣으세요.';$('a_msg').textContent='확인 중…';
-  try{const ms=await models(k);if(!ms.length)throw new Error('쓸 수 있는 모델이 없습니다');const s=$('a_model'),keep=s.value;s.replaceChildren(...ms.map(m=>new Option(m,m)));s.value=ms.includes(keep)?keep:ms[0];$('a_msg').textContent=`연결되었습니다. 모델 ${ms.length}개 중 ${s.value}를 골랐습니다. 다른 모델을 고를 수도 있습니다.`}catch(e){$('a_msg').textContent=e.message}};
-$('a_ok').onclick=()=>{A={key:$('a_key').value.trim(),model:$('a_model').value,on:$('a_on').checked};localStorage.setItem(AK,JSON.stringify(A));aiMark();$('dai').close();toast(A.key&&A.model?'AI 설정을 저장했습니다.':'모델이 없습니다. 연결 확인을 먼저 누르세요.')};
+  try{const ms=await models(k);if(!ms.length)throw new Error('쓸 수 있는 모델이 없습니다');const s=$('a_model'),keep=s.value;s.replaceChildren(...ms.map(m=>new Option(m,m)));s.value=ms.includes(keep)?keep:ms[0];s.dataset.fb=ms.filter(m=>/flash-lite$/.test(m)).sort((a,b)=>parseFloat((b.match(/(\d+(?:\.\d+)?)/)||[])[1])-parseFloat((a.match(/(\d+(?:\.\d+)?)/)||[])[1]))[0]||'';$('a_msg').textContent=`연결되었습니다. 모델 ${ms.length}개 중 ${s.value}를 골랐습니다. 다른 모델을 고를 수도 있습니다.`}catch(e){$('a_msg').textContent=e.message}};
+$('a_ok').onclick=()=>{A={key:$('a_key').value.trim(),model:$('a_model').value,on:$('a_on').checked,fb:$('a_model').dataset.fb||A.fb||''};localStorage.setItem(AK,JSON.stringify(A));aiMark();$('dai').close();toast(A.key&&A.model?'AI 설정을 저장했습니다.':'모델이 없습니다. 연결 확인을 먼저 누르세요.')};
 $('a_x').onclick=()=>$('dai').close();act('m_ais',aiSet);
 addEventListener('online',aiMark);addEventListener('offline',aiMark);aiMark();
 
